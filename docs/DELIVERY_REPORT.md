@@ -89,7 +89,7 @@ No server credentials are needed for the current local features. Future optional
 **No passing test result is claimed.** This editor has no shell/test runner/device automation tool. See [QA_CHECKLIST.md](QA_CHECKLIST.md) for execution and manual verification steps.
 
 ## 8. Build status
-Code changes are saved; a compiler/native/web build was **not run**. Production build status is unverified.
+Code changes are saved. The preview reported a bundling failure caused by the unsupported `expo-file-system/legacy` subpath. All occurrences were replaced with the installed SDK-compatible `expo-file-system` entry point; a cross-project search confirmed no unsupported subpath references remain. Report exports now have separate `.web.ts` and `.native.ts` implementations: web uses browser Blob downloads, native uses file storage and sharing, and neither uses SheetJS Node file APIs. A successful rebuild has **not been verified**. Production build status remains unverified.
 
 New modules rely on Expo-compatible document/image picking, file system, printing/sharing, SecureStore, local authentication, crypto, SVG and XLSX. The environment detects dependencies; installation/version compatibility still needs validation. package.json/package-lock.json/Metro configuration were not edited.
 

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import * as FileSystem from 'expo-file-system/legacy';
+import * as FileSystem from 'expo-file-system';
 import { FinanceData } from '@/services/models';
 import { workspaceKey } from '@/services/storage';
 // Called only after an explicit profile-data deletion and successful workspace persistence.
