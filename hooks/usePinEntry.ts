@@ -1,0 +1,3 @@
+import { useCallback, useState } from 'react';
+import { useAppSecurity } from '@/hooks/useAppSecurity';
+export function usePinEntry(){const s=useAppSecurity();const [pin,setPin]=useState('');const [confirm,setConfirm]=useState('');const [error,setError]=useState('');const [busy,setBusy]=useState(false);const submit=useCallback(async(action:'enable'|'disable'|'unlock')=>{if(action==='enable'&&pin!==confirm){setError('PIN confirmation does not match.');return;}setBusy(true);setError('');try{const success=await s[action](pin);if(success){setPin('');setConfirm('');}}finally{setBusy(false);}},[pin,confirm,s]);return {...s,pin,setPin,confirm,setConfirm,entryError:error,busy,submit};}

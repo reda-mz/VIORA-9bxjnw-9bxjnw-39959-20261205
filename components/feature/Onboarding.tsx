@@ -1,0 +1,12 @@
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFinance } from '@/hooks/useFinance';
+import { useOnboarding } from '@/hooks/useOnboarding';
+import { Monogram } from '@/components/ui/Monogram';
+import { Button, Card, Choice, Label } from '@/components/ui/Kit';
+import { currencies } from '@/services/models';
+import { radius, space } from '@/constants/theme';
+interface OnboardingProps {}
+export function Onboarding({}:OnboardingProps){const {tx,colors,reduceMotion}=useFinance();const o=useOnboarding();return <SafeAreaView edges={['top','bottom']} style={[styles.root,{backgroundColor:colors.bg}]}><ScrollView style={styles.root} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}><View style={styles.header}><Monogram size={48}/><Label size={25} bold>VIORA</Label><View style={styles.flex}/><Button secondary title={tx('skip')} onPress={o.finish}/></View><View style={[styles.visual,{backgroundColor:colors.hero,borderColor:colors.border}]}><Image source={require('@/assets/images/viora-mark.png')} contentFit="contain" transition={reduceMotion?0:200} style={styles.logo}/><Label bold size={14} color={colors.primary}>{tx('onboarding')}</Label><Label bold size={36}>{tx('intro')}</Label><Label muted>{tx('introSub')}</Label></View><Card><Label muted size={14}>0{o.step+1} / 03</Label>{o.step===0?<><Label bold size={22}>{tx('optional')}</Label><Label>{tx('cloud')}</Label><Label>{tx('backupHelp')}</Label></>:o.step===1?<><Label bold size={22}>{tx('needs')}</Label><Choice items={['spending','saving','planning'].map(v=>({value:v,label:`${o.needs.includes(v)?'✓ ':''}${tx(v as 'spending'|'saving'|'planning')}`}))} selected="" onChange={o.toggle}/></>:<><Label bold size={22}>{tx('ledger')}</Label><Choice items={currencies.map(value=>({value,label:value}))} selected={o.currency} onChange={o.setCurrency}/><Label muted>{tx('currencyBefore')}</Label></>}<Button title={tx(o.step===2?'finish':'continue')} onPress={o.step===2?o.finish:o.next} icon="arrow-right"/></Card></ScrollView></SafeAreaView>;}
+const styles=StyleSheet.create({root:{flex:1},content:{padding:space.lg,gap:space.lg,maxWidth:720,width:'100%',alignSelf:'center'},header:{flexDirection:'row',alignItems:'center',gap:space.sm},flex:{flex:1},logo:{width:168,height:168,borderRadius:radius.md},visual:{padding:space.xl,borderWidth:1,borderRadius:radius.lg,gap:space.md,alignItems:'center'}});

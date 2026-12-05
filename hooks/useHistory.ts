@@ -1,0 +1,4 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useFinance } from '@/hooks/useFinance';
+import { Collection, Entity } from '@/services/models';
+export function useHistory(){const {data}=useFinance();const [selected,setSelected]=useState<{collection:Collection;item:Entity}|null>(null);const open=useCallback((collection:Collection,item:Entity)=>setSelected({collection,item}),[]);const entries=useMemo(()=>selected?data.audit.filter(a=>a.collection===selected.collection&&a.entityId===selected.item.id).slice().reverse():[],[data.audit,selected]);const transactions=useMemo(()=>selected?.collection==='accounts'?data.transactions.filter(t=>t.accountId===selected.item.id||t.destinationId===selected.item.id).sort((a,b)=>b.date.localeCompare(a.date)):[],[data.transactions,selected]);return {selected,entries,transactions,open,close:()=>setSelected(null)};}

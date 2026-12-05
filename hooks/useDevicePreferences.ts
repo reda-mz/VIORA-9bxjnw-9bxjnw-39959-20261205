@@ -1,0 +1,3 @@
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Appearance } from 'react-native';
+export function useDevicePreferences(){const [deviceTheme,setTheme]=useState<'light'|'dark'>('dark');const [deviceReducedMotion,setMotion]=useState(false);useEffect(()=>{setTheme(Appearance.getColorScheme()==='light'?'light':'dark');const a=Appearance.addChangeListener(({colorScheme})=>setTheme(colorScheme==='light'?'light':'dark'));let mounted=true;AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(mounted)setMotion(v);}).catch(()=>{});const m=AccessibilityInfo.addEventListener('reduceMotionChanged',setMotion);return()=>{mounted=false;a.remove();m.remove();};},[]);return {deviceTheme,deviceReducedMotion};}

@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "onspace-app",
+    "name": "VIORA",
     "slug": "onspace-app",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/images/logo.png",
+    "version": "2.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/viora-mark.png",
     "scheme": "onspaceapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -13,28 +13,31 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/logo.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/images/viora-mark.png",
+        "backgroundColor": "#08090D"
       },
       "edgeToEdgeEnabled": true
     },
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/logo.png"
+      "favicon": "./assets/images/viora-mark.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/logo.png",
+          "image": "./assets/images/viora-mark.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#08090D"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-secure-store",
+      ["expo-local-authentication", { "faceIDPermission": "Allow VIORA to unlock using Face ID when you enable biometric app lock." }],
+      ["expo-image-picker", { "photosPermission": "Allow VIORA to attach receipt photos you select.", "cameraPermission": "Allow VIORA to capture receipts you choose to attach." }]
     ],
     "experiments": {
       "typedRoutes": true

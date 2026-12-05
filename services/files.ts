@@ -1,0 +1,18 @@
+import { Platform } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
+import { Attachment } from '@/services/models';
+import { newId } from '@/services/storage';
+const allowed=['image/jpeg','image/png','image/webp','application/pdf','text/plain'];
+export async function pickAttachment(kind:'camera'|'gallery'|'file'):Promise<Attachment|null>{let uri='',name='',mime='',size=0;let webFile:File|undefined;
+ if(kind==='file'){const r=await DocumentPicker.getDocumentAsync({type:allowed,copyToCacheDirectory:true,multiple:false});if(r.canceled)return null;const a=r.assets[0];uri=a.uri;name=a.name;mime=a.mimeType||'application/pdf';size=a.size||0;webFile=a.file;}
+ else{const permission=kind==='camera'?await ImagePicker.requestCameraPermissionsAsync():await ImagePicker.requestMediaLibraryPermissionsAsync();if(!permission.granted)throw new Error('Permission is required to select a photo.');const result=kind==='camera'?await ImagePicker.launchCameraAsync({quality:0.7}):await ImagePicker.launchImageLibraryAsync({quality:0.7});if(result.canceled)return null;const a=result.assets[0];uri=a.uri;name=a.fileName||'receipt.jpg';mime=a.mimeType||'image/jpeg';size=a.fileSize||0;webFile=a.file;}
+ if(!allowed.includes(mime)||size>10000000)throw new Error('Use JPG, PNG, WebP, PDF or TXT files up to 10 MB.');const id=newId();
+ if(Platform.OS==='web'){const blob=webFile||await (await fetch(uri)).blob();if(blob.size>2000000)throw new Error('Web attachments are limited to 2 MB to protect local storage.');uri=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);});size=blob.size;}
+ else{const directory=`${FileSystem.documentDirectory}viora-attachments/`;await FileSystem.makeDirectoryAsync(directory,{intermediates:true});const extension=mime==='application/pdf'?'pdf':mime==='text/plain'?'txt':mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';const destination=`${directory}${id}.${extension}`;await FileSystem.copyAsync({from:uri,to:destination});uri=destination;}
+ return {id,uri,name:name.slice(0,300),mime,size};}
+export async function openAttachment(a:Attachment){if(Platform.OS==='web'){const link=document.createElement('a');link.href=a.uri;link.download=a.name;document.body.appendChild(link);link.click();link.remove();}else if(await Sharing.isAvailableAsync())await Sharing.shareAsync(a.uri,{mimeType:a.mime,dialogTitle:a.name});else throw new Error('File sharing is not available on this device.');}
+export async function saveTextFile(name:string,text:string,mime:string){if(Platform.OS==='web'){const url=URL.createObjectURL(new Blob([text],{type:mime}));const link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}else{const uri=`${FileSystem.cacheDirectory}${name}`;await FileSystem.writeAsStringAsync(uri,text,{encoding:FileSystem.EncodingType.UTF8});if(!await Sharing.isAvailableAsync())throw new Error('File sharing is not available.');await Sharing.shareAsync(uri,{mimeType:mime,dialogTitle:name});}}
+export async function readBackupFile(){const r=await DocumentPicker.getDocumentAsync({type:['application/json','text/plain'],copyToCacheDirectory:true});if(r.canceled)return null;const a=r.assets[0];if((a.size||0)>10000000)throw new Error('Backup exceeds 10 MB');return Platform.OS==='web'?a.file?await a.file.text():await (await fetch(a.uri)).text():await FileSystem.readAsStringAsync(a.uri);}

@@ -1,0 +1,5 @@
+import { useMemo, useState } from 'react';
+import { useFinance } from '@/hooks/useFinance';
+import { Collection, Entity, Debt, Bill } from '@/services/models';
+import { accountBalance, budgetUsage, nativeBalance, suggestedSavings } from '@/services/calculations';
+export function usePlan(){const f=useFinance();const [section,setSection]=useState<Collection>('accounts');const list=useMemo(()=>(f.data[section] as Entity[]).map(item=>{const row=item as unknown as Record<string,unknown>;const used=section==='budgets'?budgetUsage(f.data,item as never):section==='goals'?Number(row.saved):section==='debts'?(item as Debt).payments.reduce((s,p)=>s+p.amount,0):0;return {item,used,progress:used/Math.max(1,Number(row.amount||1))*100,remaining:Math.max(0,Number(row.amount||0)-used),balance:section==='accounts'?accountBalance(f.data,item.id):0,native:section==='accounts'?nativeBalance(f.data,item.id):0,suggestion:section==='goals'?suggestedSavings(Number(row.amount),Number(row.saved),String(row.date)):0,payments:section==='bills'||section==='debts'?(item as Bill|Debt).payments:[]};}),[f.data,section]);return {...f,section,setSection,list};}

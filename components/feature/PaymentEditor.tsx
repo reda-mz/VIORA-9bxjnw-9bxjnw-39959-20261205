@@ -1,0 +1,9 @@
+import { KeyboardAvoidingView, Modal, Platform, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFinance } from '@/hooks/useFinance';
+import { usePayment } from '@/hooks/usePayment';
+import { Button, Field, IconButton, Label } from '@/components/ui/Kit';
+import { radius, space } from '@/constants/theme';
+interface PaymentEditorProps {payment:ReturnType<typeof usePayment>}
+export function PaymentEditor({payment:p}:PaymentEditorProps){const {tx,colors,reduceMotion,t,data}=useFinance();return <Modal visible={!!p.debt} transparent animationType={reduceMotion?'none':'fade'} onRequestClose={p.close}><SafeAreaView edges={['top','bottom']} style={[styles.overlay,{backgroundColor:colors.scrim}]}><KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={styles.keyboard}><View style={[styles.panel,{backgroundColor:colors.surface,borderColor:colors.border}]}><View style={styles.row}><Label bold size={22}>{tx('payment')}</Label><IconButton name="x" label={t('cancel')} onPress={p.close}/></View><Label>{p.debt?.name}</Label><Field numeric label={`${t('amount')} · ${data.settings.baseCurrency}`} value={p.amount} onChangeText={p.setAmount}/><Field label={t('date')} value={p.date} onChangeText={p.setDate}/><Label muted>{tx('paymentHelp')}</Label>{p.error?<Label color={colors.danger}>{p.error}</Label>:null}<Button title={t('save')} onPress={p.submit}/></View></KeyboardAvoidingView></SafeAreaView></Modal>;}
+const styles=StyleSheet.create({overlay:{flex:1,justifyContent:'center',padding:space.md},keyboard:{justifyContent:'center'},panel:{width:'100%',maxWidth:520,alignSelf:'center',borderRadius:radius.lg,borderWidth:1,padding:space.lg,gap:space.md},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}});
