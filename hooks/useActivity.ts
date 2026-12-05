@@ -1,0 +1,3 @@
+import { useMemo, useState } from 'react';
+import { useFinance } from '@/hooks/useFinance';
+export function useActivity(){const {data}=useFinance();const [query,setQuery]=useState('');const [type,setType]=useState('all');const [from,setFrom]=useState('');const [until,setUntil]=useState('');const transactions=useMemo(()=>data.transactions.filter(t=>(type==='all'||t.type===type)&&(!from||t.date>=from)&&(!until||t.date<=until)&&`${t.name} ${t.category} ${t.notes}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)),[data.transactions,type,from,until,query]);return {query,setQuery,type,setType,from,setFrom,until,setUntil,transactions};}
