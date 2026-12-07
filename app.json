@@ -19,7 +19,7 @@
         "foregroundImage": "./assets/images/viora-mark.png",
         "backgroundColor": "#08090D"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true, 
     },
     "web": {
       "bundler": "metro",
