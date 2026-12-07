@@ -12,11 +12,17 @@
       "supportsTablet": true
     },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/images/viora-mark.png",
-        "backgroundColor": "#08090D"
-      },
-      "edgeToEdgeEnabled": true
+      
+"android": {
+  "package": "com.reda.viora",
+  "versionCode": 1,
+  "adaptiveIcon": {
+    "foregroundImage": "./assets/images/viora-mark.png",
+    "backgroundColor": "#08090D"
+  },
+  "edgeToEdgeEnabled": true
+},
+
     },
     "web": {
       "bundler": "metro",
