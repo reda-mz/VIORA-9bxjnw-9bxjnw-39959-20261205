@@ -20,6 +20,7 @@
         "backgroundColor": "#08090D"
       },
       "edgeToEdgeEnabled": true
+    },
     "web": {
       "bundler": "metro",
       "output": "static",
